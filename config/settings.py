@@ -2,7 +2,7 @@ from assets.path import *
 import os
 
 # App Info
-APP_NAME = "Healt and Fitness Assistant App"
+APP_NAME = "Healt and Wellness Assistant App"
 
 DEBUG = True
 
