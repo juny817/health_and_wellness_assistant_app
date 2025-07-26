@@ -1,17 +1,69 @@
+"""
+config.settings
+
+This module centralizes application-wide configuration constants, including:
+
+- AppInfo: Global flags like debug mode and log settings.
+- Path: Common file path definitions and path utilities.
+- Window: Default UI window dimensions.
+- Color, FontFamily, FontSize, FontStyle: Enumerations for consistent UI design.
+- font(): Generates Tkinter-compatible font tuples.
+- color(): Returns string values from Color enum.
+
+It is intended to provide a single source of truth for styling, resource access, and app metadata,
+helping to maintain consistency across the entire application.
+
+Example usage:
+    from config.settings import AppInfo, Path, font, color, Color
+"""
+# Standard library imports
 import os
-from assets.path import BASE_DIR
 from enum import Enum
+
+# Local application imports
+from assets.path import BASE_DIR
+from data.path import DATA_BASE_DIR
 
 
 class AppInfo:
     """Application information and configuration flags."""
     NAME = "Health and Wellness Assistant App"
     DEBUG = True
+    LOG_TO_FILE = True
 
 
 class Path:
     """Holds commonly used file paths."""
     TASK_BAR_ICON = os.path.join(BASE_DIR, "task_bar_32x32.png")
+    BACK_ICON = os.path.join(BASE_DIR, "back.png")
+
+    @staticmethod
+    def join(choices=[1, 2], *paths):
+        """
+        Join one or more path components to a base directory.
+
+        Args:
+            choices (int or list[int]):
+                Determines the base directory to join with.
+                - 1: Use BASE_DIR
+                - 2: Use DATA_BASE_DIR
+            *paths (str):
+                Additional path components to be joined.
+
+        Returns:
+            str: The final joined path string.
+
+        Example:
+            Path.join(1, "folder", "file.txt")
+            → BASE_DIR/folder/file.txt
+        """
+        dir = ""
+        match choices:
+            case 1:
+                dir = BASE_DIR
+            case 2:
+                dir = DATA_BASE_DIR
+        return os.path.join(dir, *paths)
 
 
 class Window:
@@ -22,7 +74,8 @@ class Window:
 
 class Color(Enum):
     """Color definitions for consistent UI theming."""
-    LIGHT_GRAY = "lightgray"
+    LIGHT_GRAY = "lightgray",
+    GRAY = "gray",
     GREEN = "green"
     LIGHT_GREEN = "lightgreen"
     DARK_GREEN = "darkgreen"
@@ -52,17 +105,24 @@ class FontStyle(Enum):
     ITALIC = "italic"
 
 
-def font(family: FontFamily = FontFamily.ARIAL, size: FontSize = FontSize.TEXT, *styles: FontStyle):
+def font(family: FontFamily = FontFamily.ARIAL, size: FontSize = FontSize.TEXT, *styles: FontStyle) -> tuple[str, int, str]:
     """
-    Returns a tuple representing a font specification.
+    Generate a font specification tuple for use in Tkinter widgets.
 
     Args:
-        family (FontFamily): The font family (e.g., Arial).
-        size (FontSize): The font size (e.g., TEXT, H1).
-        *styles (FontStyle): Optional styles (e.g., BOLD, ITALIC).
+        family (FontFamily, optional):
+            Font family to use (default is FontFamily.ARIAL).
+        size (FontSize, optional):
+            Font size, such as TEXT or H1 (default is FontSize.TEXT).
+        *styles (FontStyle):
+            Optional font styles, such as BOLD or ITALIC.
 
     Returns:
-        tuple: A font tuple compatible with Tkinter, e.g. ('Arial', 14, 'bold italic').
+        tuple: A font tuple compatible with Tkinter, e.g., ('Arial', 14, 'bold italic').
+
+    Example:
+        font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD, FontStyle.ITALIC)
+        → ('Arial', 32, 'bold italic')
     """
     style_str = " ".join(s.value for s in styles)
     return (family.value, size.value, style_str)
@@ -70,12 +130,16 @@ def font(family: FontFamily = FontFamily.ARIAL, size: FontSize = FontSize.TEXT, 
 
 def color(c: Color) -> str:
     """
-    Converts a Color enum to its string value.
+    Convert a Color enum member to its string value.
 
     Args:
-        c (Color): A color enum.
+        c (Color):
+            A member of the Color enum representing a UI color.
 
     Returns:
-        str: The string representation of the color (e.g., "lightblue").
+        str: The string representation of the color, e.g., "lightblue".
+
+    Example:
+        color(Color.LIGHT_BLUE) → "lightblue"
     """
     return c.value

@@ -1,10 +1,14 @@
+# Local application imports
+import app.view.menu as menu
 import config.gui_settings as gs
-import app.view.menu as m
+import utils.debug_tools as log
 
 
 def main():
+    log.init_logging()
     root = gs.get_root()
-    m.main_menu()
+    menu.main_menu()
+    log.app_logger.info("Application start")
     root.mainloop()
 
 

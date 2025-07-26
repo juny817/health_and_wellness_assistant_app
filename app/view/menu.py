@@ -5,23 +5,21 @@ This module creates the main menu interface with several options,
 including navigating to the daily wellness log, and exiting the application.
 It initializes the main frame, title, and buttons, and handles user interaction
 through visual feedback and navigation.
-
-Modules used:
-- tkinter
-- app.view.daily_wellness_log_view
-- config.settings
-- config.gui_settings
 """
-
+# Standard library imports
 import tkinter as tk
+
+# Local application imports
+import app.view.daily_wellness_log.daily_wellness_log_menu as dwlMenu
 import config.gui_settings as gs
 import config.settings as setting
-import app.view.daily_wellness_log_view as wLog
-from config.settings import Color, FontStyle, FontFamily, FontSize, AppInfo
+import utils.debug_tools as log
+from config.settings import Color, FontStyle, FontFamily, FontSize
 from config.gui_settings import WidgetManager
 
 # Global frame that contains all the widgets in the main menu
-menu_outer_frame = None
+menu_outer_frame = None  # Stores the main container frame for later use
+bg_color = None  # Background color shared among frames for visual consistency
 
 
 def main_menu():
@@ -30,21 +28,34 @@ def main_menu():
 
     This includes:
     - Title bar with app name.
+    - A description greeting text.
     - A content frame with navigation buttons.
     """
 
     global menu_outer_frame
     menu_outer_frame = tk.Frame(gs.ROOT, bg=setting.color(Color.LIGHT_BLUE))
+
+    # Display the outer frame using a custom widget manager
     WidgetManager.show_widget(
         menu_outer_frame, lambda w: w.pack(fill="both", expand=True))
 
+    global bg_color
+    bg_color = menu_outer_frame["bg"]  # Cache background color for reuse
+
+    # Initialize title section (Main Menu title text and underline)
     title_frame = tk.Frame(menu_outer_frame)
     title_frame.pack()
     init_title(title_frame)
 
+    # Initialize description section (greeting text)
+    desc_frame = tk.Frame(menu_outer_frame, bg=bg_color, width=50, height=1)
+    desc_frame.pack(expand=False, fill="x")
+    init_desc(desc_frame)
+
+    # Initialize content section (buttons)
     content_frame = tk.Frame(
-        menu_outer_frame, bg=menu_outer_frame["bg"])
-    content_frame.pack(pady=50)
+        menu_outer_frame, bg=bg_color)
+    content_frame.pack(pady=10)
     init_content(content_frame)
 
 
@@ -57,13 +68,26 @@ def init_title(title_frame: tk.Frame):
     """
     title_font = setting.font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD)
 
-    label = tk.Label(title_frame, text=AppInfo.NAME,
+    label = tk.Label(title_frame, text="Main Menu",
                      font=title_font, width=50, height=1)
     label.pack()
 
     canvas = tk.Canvas(title_frame, height=2, width=label.winfo_reqwidth(
     ), bg=setting.color(Color.BLACK), highlightthickness=0)
     canvas.pack()
+
+
+def init_desc(desc_frame: tk.Frame):
+    """
+    Initializes the description section below the title.
+
+    Args:
+        desc_frame (tk.Frame): The frame to hold the greeting label.
+    """
+    desc_font = setting.font(FontFamily.ARIAL, FontSize.H4, FontStyle.ITALIC)
+    label = tk.Label(
+        desc_frame, text="Hi user, Welcome to use our app.", bg=bg_color, fg=setting.color(Color.RED), font=desc_font, width=30, height=1)
+    label.pack(anchor="center", side="bottom", pady=(15, 10))
 
 
 def init_content(content_frame: tk.Frame):
@@ -73,9 +97,6 @@ def init_content(content_frame: tk.Frame):
     Args:
         content_frame (tk.Frame): The frame that holds menu option buttons.
     """
-
-    btn_font = setting.font(FontFamily.ARIAL, FontSize.TEXT, FontStyle.BOLD)
-
     button1 = create_button(content_frame, "Daily Wellness Log",
                             lambda: on_click_effect(content_frame, button1, 1))
 
@@ -119,10 +140,17 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
         option (int): An integer indicating the action to take:
             - 1: Navigate to the Daily Wellness Log view.
     """
-    button.config(state="disabled")
-    widget.after(500, lambda: button.config(
+    button.configure(state="disabled")
+
+    # Re-enable the button after 500ms (visual feedback)
+    widget.after(500, lambda: button.configure(
         bg="SystemButtonFace", state="normal"))
+
+    # Hide current view before navigation
     WidgetManager.hide_widget(menu_outer_frame)
+
     match option:
         case 1:
-            wLog.wellness_log_ui()
+            dwlMenu.wellness_log_menu()
+        case _:
+            log.view_logger.error("Invalid option")
