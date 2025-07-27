@@ -14,8 +14,8 @@ import app.view.daily_wellness_log.daily_wellness_log_menu as dwlMenu
 import config.gui_settings as gs
 import config.settings as setting
 import utils.debug_tools as log
-from config.settings import Color, FontStyle, FontFamily, FontSize
 from config.gui_settings import WidgetManager
+from config.settings import Color, FontStyle, FontFamily, FontSize
 
 # Global frame that contains all the widgets in the main menu
 menu_outer_frame = None  # Stores the main container frame for later use

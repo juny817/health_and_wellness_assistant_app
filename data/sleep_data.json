@@ -14,13 +14,6 @@
         "quality": 5
     },
     {
-        "date": "2012-12-12",
-        "bedtime": "12:00",
-        "wakeup_time": "12:00",
-        "total_sleep_time": "0h 0m",
-        "quality": 5
-    },
-    {
         "date": "2012-12-01",
         "bedtime": "11:00",
         "wakeup_time": "04:00",
@@ -61,5 +54,47 @@
         "wakeup_time": "10:00",
         "total_sleep_time": "22h 0m",
         "quality": 3
+    },
+    {
+        "date": "2011-11-11",
+        "bedtime": "20:00",
+        "wakeup_time": "21:00",
+        "total_sleep_time": "1h 0m",
+        "quality": 5
+    },
+    {
+        "date": "2011-12-22",
+        "bedtime": "12:00",
+        "wakeup_time": "09:00",
+        "total_sleep_time": "21h 0m",
+        "quality": 4
+    },
+    {
+        "date": "2001-01-01",
+        "bedtime": "12:00",
+        "wakeup_time": "13:00",
+        "total_sleep_time": "1h 0m",
+        "quality": 4
+    },
+    {
+        "date": "2019-12-01",
+        "bedtime": "01:00",
+        "wakeup_time": "09:00",
+        "total_sleep_time": "8h 0m",
+        "quality": 3
+    },
+    {
+        "date": "2000-01-01",
+        "bedtime": "01:00",
+        "wakeup_time": "01:11",
+        "total_sleep_time": "0h 11m",
+        "quality": 1
+    },
+    {
+        "date": "2025-07-28",
+        "bedtime": "01:00",
+        "wakeup_time": "06:00",
+        "total_sleep_time": "5h 0m",
+        "quality": 5
     }
 ]

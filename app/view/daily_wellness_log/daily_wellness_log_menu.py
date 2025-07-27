@@ -12,6 +12,9 @@ import tkinter as tk
 
 # Local application imports
 import app.view.menu as menu
+import app.view.daily_wellness_log.hydration_record as hr_view
+import app.view.daily_wellness_log.meals_record as mr_view
+import app.view.daily_wellness_log.mood_record as mood_view
 import app.view.daily_wellness_log.sleep_record as sr_view
 import config.gui_settings as gs
 import config.settings as setting
@@ -196,5 +199,11 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
             menu.main_menu()
         case 1:
             sr_view.sleep_record_ui()
+        case 2:
+            mr_view.meals_record_ui()
+        case 3:
+            hr_view.hydration_record_ui()
+        case 4:
+            mood_view.mood_record_ui()
         case _:
-            log.view_logger.error("Invalid option")
+            log.view_logger.warning("Invalid option")

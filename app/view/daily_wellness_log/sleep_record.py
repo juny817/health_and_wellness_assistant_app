@@ -13,14 +13,16 @@ Main Responsibilities:
 # Standard library imports
 import os
 import tkinter as tk
-from tkinter import messagebox as msgbox
+
 
 # Local application imports
 import app.controller.daily_wellness_log.sleep_record as sr_ctrl
 import app.view.daily_wellness_log.daily_wellness_log_menu as dwlMenu
-import app.view.daily_wellness_log.sleep_history as sh_view
+import app.view.daily_wellness_log.history_record as history_view
 import config.gui_settings as gs
 import config.settings as setting
+import utils.debug_tools as log
+import utils.helper as helper
 from config.gui_settings import WidgetManager
 from config.settings import Color, FontFamily, FontSize, FontStyle, Path
 
@@ -221,7 +223,7 @@ def init_content(content_frame: tk.Frame):
     result_label = tk.Label(
         content_frame,
         text="Total Sleep: 0h 0m",
-        width=30,
+        width=35,
         height=1,
         anchor="center",
         font=content_font,
@@ -239,7 +241,7 @@ def init_content(content_frame: tk.Frame):
         height=1,
         font=setting.font(FontFamily.ARIAL, FontSize.H4, FontStyle.BOLD),
         state="disabled",
-        command=lambda: validate_input(
+        command=lambda: add_record(
             entries,
             result_label,
             add_button,
@@ -268,6 +270,8 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
             - 0: Navigate to the Daily Wellness Log Menu.
             - 1: Navigate to the History Sleep Record.
     """
+    gs.ROOT.unbind_all("<Button-1>")
+
     button.configure(state="disabled")
 
     widget.after(500, lambda: button.configure(
@@ -279,7 +283,10 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
         case 0:
             dwlMenu.wellness_log_menu()
         case 1:
-            sh_view.sleep_history_ui()
+            history_view.history_record_ui(
+                "Sleep History", "Here is your sleep log", 1)
+        case _:
+            log.view_logger.warning("Invalid option")
 
 
 def remove_focus(entries: list[tk.Entry], event: tk.Event):
@@ -295,7 +302,7 @@ def remove_focus(entries: list[tk.Entry], event: tk.Event):
         gs.ROOT.focus_set()
 
 
-def validate_input(
+def add_record(
     entries: list[tk.Entry],
     label: tk.Label,
     add_button: tk.Button,
@@ -323,8 +330,12 @@ def validate_input(
     if not gs.confirm_msg("Add Record", "Confirm to add this record?"):
         return
 
+    record = sr_ctrl.check_write_data(entries, quality_scale)
+    if not record:
+        return
+
     # Step 3: Try to write record
-    if sr_ctrl.write_in_file(entries, quality_scale):
+    if helper.write_in_file(record, 1):
         gs.auto_close_popup("Successful", "Successfully added record!")
         # Step 4: Reset form on success
         reset_form(entries,
@@ -332,11 +343,6 @@ def validate_input(
     else:
         gs.auto_close_popup(
             "Failed", "Failed to add record, please try again...")
-
-
-def confirm_msg():
-    result = msgbox.askyesno("Add Record", "Confirm to add this record?")
-    return result
 
 
 def reset_form(

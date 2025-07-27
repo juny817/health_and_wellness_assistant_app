@@ -21,6 +21,7 @@ import os
 from enum import Enum
 
 # Local application imports
+import utils.debug_tools as log
 from assets.path import BASE_DIR
 from data.path import DATA_BASE_DIR
 
@@ -38,7 +39,7 @@ class Path:
     BACK_ICON = os.path.join(BASE_DIR, "back.png")
 
     @staticmethod
-    def join(choices=[1, 2], *paths):
+    def join(option: int, *paths):
         """
         Join one or more path components to a base directory.
 
@@ -58,12 +59,21 @@ class Path:
             → BASE_DIR/folder/file.txt
         """
         dir = ""
-        match choices:
+        match option:
             case 1:
                 dir = BASE_DIR
             case 2:
                 dir = DATA_BASE_DIR
+            case _:
+                log.app_logger.error("Invalid option")
         return os.path.join(dir, *paths)
+
+
+class Filename:
+    SLEEP_DATA = "sleep_data.json"
+    MEALS_DATA = "meals_data.json"
+    HYDRATION_DATA = "hydration_data.json"
+    MOOD_DATA = "mood_data.json"
 
 
 class Window:

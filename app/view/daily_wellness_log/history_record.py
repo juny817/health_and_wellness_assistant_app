@@ -13,15 +13,19 @@ import os
 import tkinter as tk
 
 # Local application imports
-import app.controller.daily_wellness_log.sleep_record as sr_ctrl
+import app.view.daily_wellness_log.hydration_record as hr_view
+import app.view.daily_wellness_log.meals_record as mr_view
+import app.view.daily_wellness_log.mood_record as mood_view
 import app.view.daily_wellness_log.sleep_record as sr_view
+import utils.debug_tools as log
+import utils.helper as helper
 import config.gui_settings as gs
 import config.settings as setting
 from config.gui_settings import WidgetManager
 from config.settings import Color, FontFamily, FontSize, FontStyle, Path
 
-# Outer frame for the sleep history UI screen
-sh_outer_frame = None
+# Outer frame for the history UI screen
+history_outer_frame = None
 
 # Background color of the current screen
 bg_color = None
@@ -30,41 +34,42 @@ bg_color = None
 ttl_record = 0
 
 
-def sleep_history_ui():
+def history_record_ui(title_content: str, desc_content: str, option: int):
     """
     Initializes the Sleep History UI screen.
     This includes the title, description, and scrollable content area.
     """
-    global sh_outer_frame
-    sh_outer_frame = tk.Frame(gs.ROOT,  bg=setting.color(Color.LIGHT_BLUE))
+    global history_outer_frame
+    history_outer_frame = tk.Frame(
+        gs.ROOT,  bg=setting.color(Color.LIGHT_BLUE))
 
     WidgetManager.show_widget(
-        sh_outer_frame, lambda w: w.pack(fill="both", expand=True))
+        history_outer_frame, lambda w: w.pack(fill="both", expand=True))
 
     global bg_color
-    bg_color = sh_outer_frame["bg"]
+    bg_color = history_outer_frame["bg"]
 
     # StringVar to display total record count dynamically
     record_count_var = tk.StringVar()
     record_count_var.set(f"Total Record: {ttl_record}")
 
-    title_frame = tk.Frame(sh_outer_frame)
+    title_frame = tk.Frame(history_outer_frame)
     title_frame.pack()
-    init_title(title_frame)
+    init_title(title_frame, title_content)
 
-    desc_frame = tk.Frame(sh_outer_frame, bg=bg_color, width=50, height=1)
+    desc_frame = tk.Frame(history_outer_frame, bg=bg_color, width=50, height=1)
     desc_frame.pack(expand=False, fill="x")
-    init_desc(desc_frame, record_count_var)
+    init_desc(desc_frame, record_count_var, desc_content, option)
 
-    content_frame = tk.Frame(sh_outer_frame, bg=bg_color)
+    content_frame = tk.Frame(history_outer_frame, bg=bg_color)
     content_frame.pack(fill="both", expand=True)
-    init_content(content_frame, record_count_var)
+    init_content(content_frame, record_count_var, option)
 
 
-def init_title(title_frame: tk.Frame):
+def init_title(title_frame: tk.Frame, title_content: str):
     title_font = setting.font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD)
 
-    label = tk.Label(title_frame, text="Sleep History", font=title_font,
+    label = tk.Label(title_frame, text=title_content, font=title_font,
                      width=50, height=1)
     label.pack()
 
@@ -73,7 +78,7 @@ def init_title(title_frame: tk.Frame):
     underline.pack()
 
 
-def init_desc(desc_frame: tk.Frame, var: tk.StringVar):
+def init_desc(desc_frame: tk.Frame, var: tk.StringVar, desc_content: str, option: int):
     def create_back_button() -> tk.Button:
         """
         Returns a back button. Uses an icon if available, otherwise falls back to text.
@@ -85,7 +90,7 @@ def init_desc(desc_frame: tk.Frame, var: tk.StringVar):
                 image=back_img,
                 bg=bg_color,
                 bd=0,
-                command=lambda: on_click_effect(desc_frame, button, 0)
+                command=lambda: on_click_effect(desc_frame, button, option)
             )
             # Store image reference to prevent garbage collection
             button.image = back_img
@@ -99,7 +104,7 @@ def init_desc(desc_frame: tk.Frame, var: tk.StringVar):
                 width=5,
                 font=setting.font(FontFamily.ARIAL,
                                   FontSize.H4, FontStyle.BOLD),
-                command=lambda: on_click_effect(desc_frame, button, 0)
+                command=lambda: on_click_effect(desc_frame, button, option)
             )
         return button
     back_button = create_back_button()
@@ -108,7 +113,7 @@ def init_desc(desc_frame: tk.Frame, var: tk.StringVar):
     desc_font = setting.font(FontFamily.ARIAL, FontSize.H4, FontStyle.ITALIC)
     label = tk.Label(
         desc_frame,
-        text="Here is your history sleep record",
+        text=desc_content,
         bg=bg_color,
         fg=setting.color(Color.RED),
         font=desc_font,
@@ -126,7 +131,7 @@ def init_desc(desc_frame: tk.Frame, var: tk.StringVar):
     count_label.pack(padx=(0, 10), side="right")
 
 
-def init_content(content_frame: tk.Frame, var: tk.StringVar):
+def init_content(content_frame: tk.Frame, var: tk.StringVar, option: int):
     """
     Initializes the scrollable content area within the given frame.
     Displays sleep records from file, and enables vertical scrolling when needed.
@@ -181,7 +186,8 @@ def init_content(content_frame: tk.Frame, var: tk.StringVar):
     scrollable_frame.bind("<Configure>", on_configure)
 
     # Read sleep records from file (list of strings)
-    records = sr_ctrl.read_from_file()
+    records = helper.read_from_file(option)
+
     record_font = setting.font(FontFamily.ARIAL, FontSize.H4)
 
     light_gray = setting.color(Color.LIGHT_GRAY)
@@ -208,12 +214,12 @@ def init_content(content_frame: tk.Frame, var: tk.StringVar):
             label = tk.Label(scrollable_frame,
                              text=f"{index}. {r}",
                              width=70,
-                             height=2,
                              font=record_font,
                              bg=light_gray,
                              anchor="w",
                              justify="left",
-                             fg=black
+                             fg=black,
+                             wraplength=750
                              )
             label.pack(pady=5)
 
@@ -231,10 +237,18 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
         option (int): An integer indicating the action to take:
             - 0: Navigate to the Sleep Record UI.
     """
-    button.config(state="disabled")
-    widget.after(500, lambda: button.config(
+    button.configure(state="disabled")
+    widget.after(500, lambda: button.configure(
         bg="SystemButtonFace", state="normal"))
-    WidgetManager.hide_widget(sh_outer_frame)
+    WidgetManager.hide_widget(history_outer_frame)
     match option:
-        case 0:
+        case 1:
             sr_view.sleep_record_ui()
+        case 2:
+            mr_view.meals_record_ui()
+        case 3:
+            hr_view.hydration_record_ui()
+        case 4:
+            mood_view.mood_record_ui()
+        case _:
+            log.view_logger.debug("Invalid option")

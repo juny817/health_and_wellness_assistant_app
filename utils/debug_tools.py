@@ -3,7 +3,6 @@ import logging
 import os
 
 # Local application imports
-from config.settings import AppInfo
 from logs.path import LOG_BASE_DIR
 
 
@@ -15,7 +14,7 @@ def init_logging():
     - Optionally logs to a file if LOG_TO_FILE is enabled.
     - Ensures logging is only initialized once.
     """
-
+    from config.settings import AppInfo
     root_logger = logging.getLogger()
     if root_logger.hasHandlers():
         # Logging is already configured; skip to prevent duplication.
