@@ -29,6 +29,7 @@ The Health and Wellness Assistant App is a Tkinter-based desktop application tha
 ├── tests/              # Unit tests for various modules  
 ├── utils/              # Helper and logging utilities  
 └── main.py             # Application entry point
+```
 
 ## Installation Requirements
 This project uses only Python standard libraries (e.g., tkinter, unittest). No third-party packages are required.
