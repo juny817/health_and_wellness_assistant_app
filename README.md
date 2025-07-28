@@ -19,7 +19,16 @@ The Health and Wellness Assistant App is a Tkinter-based desktop application tha
 <img src="assets/screenshots/mood_history.png" alt="Daily Wellness Log - Mood History" width="400"/>
 
 ## Project Structure
-<pre> ```text . ├── app/ # Core application modules ├── assets/ # Images, icons, and other static files ├── config/ # Configuration files (e.g., settings) ├── data/ # Local data storage (e.g., user logs) ├── logs/ # Test result and logs are recorded in logs/app.log ├── tests/ # Unit tests for various modules ├── utils/ # Helper and logging utilities └── main.py # Application entry point ``` </pre>
+```text
+.  
+├── app/                # Core application modules  
+├── assets/             # Images, icons, and other static files  
+├── config/             # Configuration files (e.g., settings)  
+├── data/               # Local data storage (e.g., user logs)  
+├── logs/               # Test result and logs are recorded in logs/app.log  
+├── tests/              # Unit tests for various modules  
+├── utils/              # Helper and logging utilities  
+└── main.py             # Application entry point
 
 ## Installation Requirements
 This project uses only Python standard libraries (e.g., tkinter, unittest). No third-party packages are required.
