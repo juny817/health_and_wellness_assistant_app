@@ -1,3 +1,17 @@
+"""
+This module provides utility functions for validating and writing mood tracking data
+into a `MoodRecord` object in a Tkinter-based GUI application.
+
+Functions:
+- validate_input_data: Validates user input (date and mood selection) and updates UI status.
+- check_write_data: Constructs and returns a MoodRecord from the current form inputs if valid.
+
+Dependencies:
+- config.settings: UI colors and settings.
+- utils.debug_tools: Logging tools for debugging.
+- utils.helper: Helper functions for UI interactions and normalization.
+- app.model.daily_wellness_log.mood_record: Data model for mood records.
+"""
 # Standard library imports
 import tkinter as tk
 from datetime import datetime as dt
@@ -13,26 +27,23 @@ from config.settings import Color
 
 def validate_input_data(date_entry: tk.Entry, selected_mood: tk.StringVar, label: tk.Label, button: tk.Button, event=None) -> bool:
     """
-    Calculates total sleep duration based on user input and updates the UI accordingly.
+    Validate user inputs for mood tracking and update the interface accordingly.
 
     Parameters:
-    - entries (list[tk.Entry]): A list containing three Tkinter Entry widgets:
-        [0] Bedtime (HH:MM format)
-        [1] Wakeup time (HH:MM format)
-        [2] Date (YYYY-MM-DD format)
-    - label (tk.Label): A Label widget used to display validation or result messages.
-    - button (tk.Button): A Button widget (e.g., "Add" button) to be enabled/disabled based on validation.
-    - event (optional): Event object (if triggered from a binding like <KeyRelease>); not used directly.
+        date_entry (tk.Entry): Entry widget for the date (expected format: YYYY-MM-DD).
+        selected_mood (tk.StringVar): Selected mood from radio or dropdown.
+        label (tk.Label): Label widget to display validation messages.
+        button (tk.Button): "Add" button widget to be enabled/disabled based on validation.
+        event (optional): Unused event object, for compatibility with Tkinter bindings.
 
     Returns:
-    - bool: True if sleep time was successfully calculated and valid; False otherwise.
+        bool: True if inputs are valid; False otherwise.
 
     Behavior:
-    - Validates that all entry fields are filled and properly formatted.
-    - Calculates total sleep duration even if bedtime is before midnight and wakeup is after.
-    - Displays result or error messages in the label.
-    - Enables or disables the add button accordingly.
-    - Updates the global variable `ttl_sleep_time` with the calculated value.
+        - Checks for empty fields.
+        - Validates date format and logical correctness (not in future or too old).
+        - Displays helpful feedback messages.
+        - Enables or disables the add button accordingly.
     """
 
     # Sanity check: button
@@ -72,7 +83,22 @@ def validate_input_data(date_entry: tk.Entry, selected_mood: tk.StringVar, label
 
 
 def check_write_data(date_entry: tk.Entry, selected_mood: tk.StringVar, tag_vars: dict[str, tk.BooleanVar]) -> MoodRecord | None:
+    """
+    Create a MoodRecord object from the form input fields.
 
+    Parameters:
+        date_entry (tk.Entry): Entry widget for date.
+        selected_mood (tk.StringVar): Selected mood from radio/dropdown.
+        tag_vars (dict[str, tk.BooleanVar]): Dictionary of mood tag checkboxes.
+
+    Returns:
+        MoodRecord | None: A populated MoodRecord instance if valid, otherwise None.
+
+    Behavior:
+        - Validates that required inputs are not empty.
+        - Converts selected tags into comma-separated string.
+        - Returns a MoodRecord if inputs are valid; logs debug messages otherwise.
+    """
     if not date_entry or not selected_mood or not tag_vars:
         log.ctrl_logger.debug("Invalid or incomplete widgets provided.")
         return None

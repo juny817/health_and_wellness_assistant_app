@@ -1,3 +1,15 @@
+"""
+utils.helper.py
+
+Helper library for general use
+
+function include:
+- Write in file
+- Read from file
+- Validate json format
+- Handle error function
+- Sort record by date descendingly
+"""
 # Standard library imports
 import json
 import os
@@ -50,11 +62,11 @@ def update_add_button_status(button: tk.Button, is_valid: bool):
 
 def write_in_file(record, option: int) -> bool:
     """
-    Writes the sleep record to a file if valid.
+    Writes the record to a JSON file.
 
     Parameters:
-        entries (list[tk.Entry]): List containing date, bedtime, and wakeup entries.
-        quality_scale (tk.Scale): Scale widget to get sleep quality.
+        record (Any Class): Any class parameter with attribute.
+        option (int): Pass in option to select which file you want to write.
 
     Returns:
         bool: True if record is saved successfully, else False.
@@ -80,30 +92,30 @@ def write_in_file(record, option: int) -> bool:
 
 def add_or_update_record(new_record, option: int):
     """
-    Save or update a SleepRecord into a JSON file.
+    Save or update a Class data into a JSON file.
 
     This function loads existing records from the JSON file, updates the record
     if the date already exists, or appends a new record otherwise. Then it writes
     the full list back to the file.
 
-    Args:
-        record (SleepRecord): The sleep record to save.
-        filename (str): Path to the JSON file. Defaults to 'data/sleep_data.json'
-                        under level-2 relative directory (via Path.join).
+    Parameters:
+        new_record (Any Class): Parameter form write_in_file(record).
+        option (int): Parameter form write_in_file(option).
 
     Returns:
         bool: True if the operation is successful, False otherwise.
     """
-
     old_record = read_records(option)
 
     updated = False
+    # loop file data and check have the same date with new record. if yes, update this day record
     for i, existing_record in enumerate(old_record):
         if existing_record.get("date") == new_record.date:
             old_record[i] = new_record.to_dict()
             updated = True
             break
 
+    # no match date, then add new record
     if not updated:
         old_record.append(new_record.to_dict())
 
@@ -140,6 +152,7 @@ def write_records(records: list[dict],  option: int) -> bool:
 
 
 def write_in_json(records: list[dict], filename: str):
+    # write data in JSON format into file
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(records, f, indent=4)
 
@@ -178,24 +191,32 @@ def read_from_file(option: int) -> list[str]:
 
 
 def read_records(option: int) -> list[dict]:
-    """Reads and returns the list of records from the JSON file."""
+    """
+    Reads and returns the list of records from the JSON file.
+
+    Parameters:
+        option (int): Parameter from calling function
+
+    Returns:
+        list[dict]: Convert data to dict and combind it as a list
+    """
     try:
         match option:
             case 1:
+                # daily wellness log module
                 filename = Path.join(2, Filename.SLEEP_DATA)
-                # records = load_json(filename)
                 log.model_logger.info(f"Read {Filename.SLEEP_DATA}")
             case 2:
+                # daily wellness log module
                 filename = Path.join(2, Filename.MEALS_DATA)
-                # records = load_json(filename)
                 log.model_logger.info(f"Read {Filename.MEALS_DATA}")
             case 3:
+                # daily wellness log module
                 filename = Path.join(2, Filename.HYDRATION_DATA)
-                # records = load_json(filename)
                 log.model_logger.info(f"Read {Filename.HYDRATION_DATA}")
             case 4:
+                # daily wellness log module
                 filename = Path.join(2, Filename.MOOD_DATA)
-                # records = load_json(filename)
                 log.model_logger.info(f"Read {Filename.MOOD_DATA}")
             case _:
                 log.app_logger.debug("Invalid option")
@@ -208,21 +229,23 @@ def read_records(option: int) -> list[dict]:
 
 
 def load_json(filename: str):
+    # if file not exist create a file
     if not os.path.exists(filename):
         with open(filename, "w", encoding="utf-8") as f:
             json.dump([], f, indent=4)
         return []
 
+    # load json format data from file
     with open(filename, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def sort_records_by_date_desc(records: list[dict]) -> list[dict]:
     """
-    Sorts a list of sleep record dictionaries by date in descending order.
+    Sorts a list of dictionaries by date in descending order.
 
     Args:
-        records (list[dict]): List of sleep records, each containing a 'date' key in "YYYY-MM-DD" format.
+        records (list[dict]): List of record each containing a 'date' key in "YYYY-MM-DD" format.
 
     Returns:
         list[dict]: A new list of records sorted from newest to oldest.
@@ -245,11 +268,10 @@ def sort_records_by_date_desc(records: list[dict]) -> list[dict]:
 
 def format_records(records: list[dict], option: int) -> list[str]:
     """
-    Formats a list of sleep record dictionaries into readable string descriptions.
+    Formats a list of dictionaries into readable string descriptions.
 
     Args:
-        records (list[dict]): List of sleep records with keys: 'date', 'bedtime', 'wakeup_time',
-                              'total_sleep_time', and 'quality'.
+        records (list[dict]): List of records with keys.
 
     Returns:
         list[str]: A list of formatted strings for display.
@@ -263,24 +285,28 @@ def format_records(records: list[dict], option: int) -> list[str]:
             # Construct a readable string using the record's values
             match option:
                 case 1:
+                    # daily wellness log module
                     result.append(
                         f"{r['date']}\n"
                         f"Bedtime: {r['bedtime']}, Wakeup: {r['wakeup_time']}, "
                         f"Total: {r['total_sleep_time']}, Quality: {r['quality']}"
                     )
                 case 2:
+                    # daily wellness log module
                     result.append(
                         f"{r['date']}\n"
                         f"Breakfast: {r['breakfast']}\nLunch: {r['lunch']}\n"
                         f"Dinner: {r['dinner']}\nSnack: {r['snack'] or '-'}"
                     )
                 case 3:
+                    # daily wellness log module
                     result.append(
                         f"{r['date']}\n"
                         f"Morning: {r['morning']}ml\nAfternoon: {r['afternoon']}ml\n"
                         f"Night: {r['night']}ml\nTotal Hydration: {r['ttl_hydration']}ml ({r['over_avg']})"
                     )
                 case 4:
+                    # daily wellness log module
                     result.append(
                         f"{r['date']}\n"
                         f"Mood: {r['mood']}ml\nTag: {r['tag']}"
@@ -321,6 +347,14 @@ def normalize_time(time_str: str) -> str:
 
 
 def is_safe_for_json(s: str) -> bool:
+    """
+    Check the string is valid for store in json format
+
+    Example error:
+        is_safe_for_json(set([1, 2, 3]))
+        is_safe_for_json(object())
+        is_safe_for_json(lambda x: x + 1)  
+    """
     try:
         json.dumps(s)
         return True
@@ -332,12 +366,16 @@ def is_safe_for_json(s: str) -> bool:
 def read_records_error(option: int, error: Exception):
     match option:
         case 1:
+            # daily wellness log module
             log.app_logger.error(f"Error reading sleep records: {error}")
         case 2:
+            # daily wellness log module
             log.app_logger.error(f"Error reading meals records: {error}")
         case 3:
+            # daily wellness log module
             log.app_logger.error(f"Error reading hydration records: {error}")
         case 4:
+            # daily wellness log module
             log.app_logger.error(f"Error reading mood records: {error}")
         case _:
             log.app_logger.error(f"Error reading unknown records: {error}")
@@ -346,15 +384,19 @@ def read_records_error(option: int, error: Exception):
 def write_records_error(option: int, error: Exception):
     match option:
         case 1:
+            # daily wellness log module
             log.app_logger.error(
                 f"Error writing to {Filename.SLEEP_DATA}: {error}")
         case 2:
+            # daily wellness log module
             log.app_logger.error(
                 f"Error writing to {Filename.MEALS_DATA}: {error}")
         case 3:
+            # daily wellness log module
             log.app_logger.error(
                 f"Error writing to {Filename.HYDRATION_DATA}: {error}")
         case 4:
+            # daily wellness log module
             log.app_logger.error(
                 f"Error writing to {Filename.MOOD_DATA}: {error}")
         case _:
@@ -368,15 +410,19 @@ def load_json_error(option: int, error: Exception):
     elif isinstance(error, FileNotFoundError):
         match option:
             case 1:
+                # daily wellness log module
                 log.app_logger.error(
                     f"{Filename.SLEEP_DATA} not found: {error}")
             case 2:
+                # daily wellness log module
                 log.app_logger.error(
                     f"{Filename.MEALS_DATA} not found: {error}")
             case 3:
+                # daily wellness log module
                 log.app_logger.error(
                     f"{Filename.HYDRATION_DATA} not found: {error}")
             case 4:
+                # daily wellness log module
                 log.app_logger.error(
                     f"{Filename.MOOD_DATA} not found: {error}")
             case _:

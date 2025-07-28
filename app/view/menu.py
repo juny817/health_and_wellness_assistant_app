@@ -1,4 +1,6 @@
 """
+app.view.menu.py
+
 Main menu UI module for the application.
 
 This module creates the main menu interface with several options,

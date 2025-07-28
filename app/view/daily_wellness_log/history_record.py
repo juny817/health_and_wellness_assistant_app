@@ -1,12 +1,14 @@
 """
-Module: sleep_history.py
-Description: Provides the UI for displaying a user's sleep history records.
+history_record.py
 
-This module includes:
-- The main layout for the Sleep History page.
-- Title and description sections.
-- A scrollable content area that lists all past sleep records.
-- Dynamic handling of scrollbar visibility and mouse wheel binding.
+Provides the UI layout and logic for displaying history records of various daily wellness logs
+(e.g., sleep, meals, hydration, mood). Includes a scrollable view, back navigation, and dynamic record count.
+
+Features:
+- Title and description area.
+- Dynamic back button (with icon support).
+- Scrollable list of user records.
+- Real-time scroll binding and record count updates.
 """
 # Standard library imports
 import os
@@ -36,8 +38,15 @@ ttl_record = 0
 
 def history_record_ui(title_content: str, desc_content: str, option: int):
     """
-    Initializes the Sleep History UI screen.
-    This includes the title, description, and scrollable content area.
+    Initializes the full History UI page, including:
+    - Title section
+    - Description with record count and back button
+    - Scrollable content listing all saved records
+
+    Args:
+        title_content (str): Title text to display at the top.
+        desc_content (str): Descriptive text under the title.
+        option (int): Determines which type of record to load (1=sleep, 2=meals, etc.).
     """
     global history_outer_frame
     history_outer_frame = tk.Frame(
@@ -67,6 +76,13 @@ def history_record_ui(title_content: str, desc_content: str, option: int):
 
 
 def init_title(title_frame: tk.Frame, title_content: str):
+    """
+    Sets the title label and its underline within the given frame.
+
+    Args:
+        title_frame (tk.Frame): Frame to contain the title.
+        title_content (str): Title text to display.
+    """
     title_font = setting.font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD)
 
     label = tk.Label(title_frame, text=title_content, font=title_font,
@@ -79,6 +95,18 @@ def init_title(title_frame: tk.Frame, title_content: str):
 
 
 def init_desc(desc_frame: tk.Frame, var: tk.StringVar, desc_content: str, option: int):
+    """
+    Sets up the description section including:
+    - A back button (with icon fallback)
+    - Description label
+    - Dynamic total record count label
+
+    Args:
+        desc_frame (tk.Frame): Parent frame for the description section.
+        var (tk.StringVar): Tkinter variable to bind record count updates.
+        desc_content (str): Description message to display.
+        option (int): Determines the back-navigation destination.
+    """
     def create_back_button() -> tk.Button:
         """
         Returns a back button. Uses an icon if available, otherwise falls back to text.
@@ -133,13 +161,16 @@ def init_desc(desc_frame: tk.Frame, var: tk.StringVar, desc_content: str, option
 
 def init_content(content_frame: tk.Frame, var: tk.StringVar, option: int):
     """
-    Initializes the scrollable content area within the given frame.
-    Displays sleep records from file, and enables vertical scrolling when needed.
-    Updates the `var` StringVar to show the total number of records.
+    Initializes the scrollable content area and populates it with user records.
+
+    - Binds vertical scrolling based on content height.
+    - Dynamically updates total record count.
+    - Displays a placeholder message if no records are available.
 
     Args:
-        content_frame (tk.Frame): The parent frame to place the scrollable content.
-        var (tk.StringVar): A tkinter variable to update with total record count.
+        content_frame (tk.Frame): Frame where the scrollable canvas is created.
+        var (tk.StringVar): Bound to record count label for dynamic updates.
+        option (int): Record type identifier for reading correct file.
     """
     # Create canvas to allow scrolling of child widgets
     canvas = tk.Canvas(content_frame, bg=bg_color)
@@ -229,13 +260,16 @@ def init_content(content_frame: tk.Frame, var: tk.StringVar, option: int):
 
 def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
     """
-    Disables the clicked button temporarily, then handles navigation based on the selected option.
+    Handles the back button click with visual feedback, then navigates to the corresponding UI.
 
     Args:
-        widget (tk.Widget): The parent widget where the after() method is scheduled.
-        button (tk.Widget): The button that was clicked.
-        option (int): An integer indicating the action to take:
-            - 0: Navigate to the Sleep Record UI.
+        widget (tk.Widget): Widget to schedule delayed button re-enable.
+        button (tk.Widget): The clicked back button.
+        option (int): Identifier to choose the destination UI:
+            - 1: Sleep Record
+            - 2: Meals Record
+            - 3: Hydration Record
+            - 4: Mood Record
     """
     button.configure(state="disabled")
     widget.after(500, lambda: button.configure(

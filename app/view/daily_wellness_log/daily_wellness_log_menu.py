@@ -1,10 +1,14 @@
 """
 Module: wellness_log_menu.py
 
-This module defines the main menu interface for the Daily Wellness Log section
-of the application. It allows users to navigate between wellness tracking features
-such as Sleep, Meals, Hydration, and Mood. It uses Tkinter for GUI components and
-relies on the configuration and utility modules for styling and behavior.
+Defines the main navigation menu for the Daily Wellness Log section.
+Users can choose to log or review their wellness activities such as Sleep, Meals, Hydration, and Mood.
+
+Features:
+- Title and subtitle section
+- Dynamic back button (with optional icon)
+- Menu buttons for each wellness category
+- Navigation logic to different tracking interfaces
 """
 # Standard library imports
 import os
@@ -29,7 +33,12 @@ bg_color = None
 
 def wellness_log_menu():
     """
-    Initializes and displays the main menu for the Daily Wellness Log section.
+    Initializes and displays the Daily Wellness Log menu page.
+
+    Includes:
+    - Title section
+    - Description and back button
+    - Buttons for each wellness tracking category
     """
     global log_outer_frame
     log_outer_frame = tk.Frame(gs.ROOT,  bg=setting.color(Color.LIGHT_BLUE))
@@ -56,10 +65,10 @@ def wellness_log_menu():
 
 def init_title(title_frame: tk.Frame):
     """
-    Creates and displays the title label with underline for the page.
+    Renders the title label and its underline within the given frame.
 
     Args:
-        title_frame (tk.Frame): The frame where the title will be placed.
+        title_frame (tk.Frame): The container for the title.
     """
     title_font = setting.font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD)
 
@@ -74,10 +83,10 @@ def init_title(title_frame: tk.Frame):
 
 def init_desc(desc_frame: tk.Frame):
     """
-    Creates the description label and a back button.
+    Creates a description label and a back button (with icon support).
 
     Args:
-        desc_frame (tk.Frame): The frame where description and button are added.
+        desc_frame (tk.Frame): The container for the description and back button.
     """
     def create_back_button() -> tk.Button:
         """
@@ -125,12 +134,15 @@ def init_desc(desc_frame: tk.Frame):
 
 def init_content(content_frame: tk.Frame):
     """
-    Initializes the content section with four main option buttons.
+    Adds four main option buttons to the content area:
+    - Sleep
+    - Meals
+    - Hydration
+    - Mood
 
     Args:
-        content_frame (tk.Frame): The frame that holds menu option buttons.
+        content_frame (tk.Frame): The container for menu buttons.
     """
-
     # Create buttons for each wellness category
     button1 = create_button(content_frame, "Sleep",
                             lambda: on_click_effect(content_frame, button1, 1))
@@ -152,15 +164,15 @@ def init_content(content_frame: tk.Frame):
 
 def create_button(parent: tk.Frame, text: str, command=None):
     """
-    Creates a styled Tkinter button with default font settings.
+    Creates a styled button for wellness options.
 
     Args:
-        parent (tk.Frame): The parent frame to attach the button to.
-        text (str): The text to display on the button.
-        command (function, optional): Callback function to execute on click.
+        parent (tk.Frame): The parent widget where the button is placed.
+        text (str): The button label.
+        command (Callable, optional): Function to invoke when the button is clicked.
 
     Returns:
-        tk.Button: The created button widget.
+        tk.Button: Configured Tkinter button widget.
     """
     return tk.Button(parent,
                      text=text,
@@ -177,15 +189,17 @@ def create_button(parent: tk.Frame, text: str, command=None):
 
 def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
     """
-    Disables the clicked button temporarily, then handles navigation based on the selected option.
+    Temporarily disables the clicked button, then navigates to the corresponding UI screen.
 
     Args:
-        widget (tk.Widget): The parent widget used for scheduling the delay via after().
-        button (tk.Widget): The button that was clicked.
-        option (int): Action to take:
-            - 0: Go back to main menu
-            - 1: Navigate to Sleep Record UI
-            - 2-4: Placeholder for other wellness features
+        widget (tk.Widget): Used to schedule re-enabling of the button.
+        button (tk.Widget): The clicked button.
+        option (int): Navigation target:
+            - 0: Return to main menu
+            - 1: Sleep Record
+            - 2: Meals Record
+            - 3: Hydration Record
+            - 4: Mood Record
     """
     button.configure(state="disabled")
 

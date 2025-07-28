@@ -1,19 +1,20 @@
 """
 model/sleep_record.py
 
-Defines the SleepRecord dataclass used to represent a single sleep log entry.
+Defines the SleepRecord dataclass, representing a single sleep entry for the wellness log.
 
 Attributes:
-    - date (str): The date of the record, formatted as YYYY-MM-DD.
-    - bedtime (str): Time the user went to bed, formatted as HH:MM.
-    - wakeup_time (str): Time the user woke up, formatted as HH:MM.
-    - total_sleep_time (str): Total duration of sleep, formatted as HH:MM or other string.
-    - quality (int): Sleep quality on a scale (e.g., 1–5 or 1–10).
+    date (str): Date of the record in YYYY-MM-DD format.
+    bedtime (str): Time the user went to bed in HH:MM format.
+    wakeup_time (str): Time the user woke up in HH:MM format.
+    total_sleep_time (str): Total duration of sleep (e.g., "07:30").
+    quality (int): User-rated sleep quality (e.g., scale of 1–5).
 
 Methods:
-    - to_dict(): Converts the record to a dictionary.
-    - get_date_obj(): Returns the `date` field as a `datetime.date` object for sorting/comparison.
+    to_dict(): Converts the instance into a dictionary for serialization.
+    get_date_obj(): Parses the `date` string into a `datetime.date` object.
 """
+
 # Standard library imports
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -28,14 +29,19 @@ class SleepRecord:
     quality: int
 
     def to_dict(self):
-        """Convert the SleepRecord instance to a dictionary."""
+        """
+        Convert the SleepRecord instance into a dictionary.
+
+        Returns:
+            dict: A dictionary representation of the sleep record.
+        """
         return asdict(self)
 
     def get_date_obj(self):
         """
-        Convert the `date` string into a datetime.date object.
+        Parse the `date` field into a datetime.date object.
 
         Returns:
-            datetime.date: The parsed date object.
+            datetime.date: Parsed date object for comparison or sorting.
         """
         return datetime.strptime(self.date, "%Y-%m-%d").date()

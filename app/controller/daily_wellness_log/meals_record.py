@@ -1,3 +1,19 @@
+"""
+meals_record.py
+
+This module provides validation and data handling for meals records
+in a Tkinter-based wellness logging application.
+
+Functions included:
+- validate_input_data: Validates user input and updates UI components.
+- check_write_data: Converts validated input into a MealsRecord object.
+
+Dependencies:
+- config.settings
+- utils.debug_tools
+- utils.helper
+- app.model.daily_wellness_log.meals_record
+"""
 # Standard library imports
 import tkinter as tk
 from datetime import datetime as dt
@@ -6,32 +22,34 @@ from datetime import datetime as dt
 import config.settings as setting
 import utils.debug_tools as log
 import utils.helper as helper
-from app.model.daily_wellness_log.meals_record import HydrationRecord
+from app.model.daily_wellness_log.meals_record import MealsRecord
 from config.settings import Color
 
 
 def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.Button, event=None) -> bool:
     """
-    Calculates total sleep duration based on user input and updates the UI accordingly.
+    Validates the input data from meal-related Tkinter Entry widgets and updates UI components.
 
     Parameters:
-    - entries (list[tk.Entry]): A list containing three Tkinter Entry widgets:
-        [0] Bedtime (HH:MM format)
-        [1] Wakeup time (HH:MM format)
-        [2] Date (YYYY-MM-DD format)
-    - label (tk.Label): A Label widget used to display validation or result messages.
-    - button (tk.Button): A Button widget (e.g., "Add" button) to be enabled/disabled based on validation.
-    - event (optional): Event object (if triggered from a binding like <KeyRelease>); not used directly.
+    - entries (list[tk.Entry]): A list of 5 Entry widgets:
+        [0] Date (YYYY-MM-DD)
+        [1] Breakfast
+        [2] Lunch
+        [3] Dinner
+        [4] Snack
+    - label (tk.Label): Label widget used to show validation or success messages.
+    - button (tk.Button): "Add" button widget; enabled only if validation passes.
+    - event (optional): Optional event argument for binding (e.g., <KeyRelease>); not directly used.
 
     Returns:
-    - bool: True if sleep time was successfully calculated and valid; False otherwise.
+    - bool: True if input is valid, otherwise False.
 
     Behavior:
-    - Validates that all entry fields are filled and properly formatted.
-    - Calculates total sleep duration even if bedtime is before midnight and wakeup is after.
-    - Displays result or error messages in the label.
+    - Checks if required fields (first 4) are filled.
+    - Ensures inputs are safe for JSON.
+    - Validates the date format and ensures it's not in the future.
+    - Displays error or success messages.
     - Enables or disables the add button accordingly.
-    - Updates the global variable `ttl_sleep_time` with the calculated value.
     """
 
     # Sanity check: button
@@ -82,8 +100,22 @@ def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.But
     return True
 
 
-def check_write_data(entries: list[tk.Entry]) -> HydrationRecord:
+def check_write_data(entries: list[tk.Entry]) -> MealsRecord:
+    """
+    Converts validated Tkinter Entry widgets into a MealsRecord instance.
 
+    Parameters:
+    - entries (list[tk.Entry]): A list of 5 Entry widgets:
+        [0] Date
+        [1] Breakfast
+        [2] Lunch
+        [3] Dinner
+        [4] Snack
+
+    Returns:
+    - MealsRecord: A data object representing the meal record for the given date.
+    - None: If the entries are invalid or incomplete.
+    """
     if len(entries) != 5 or any(e is None for e in entries):
         log.ctrl_logger.debug(
             "Invalid or incomplete entries provided to write_in_file.")
@@ -91,7 +123,7 @@ def check_write_data(entries: list[tk.Entry]) -> HydrationRecord:
 
     date_entry, breakfast_entry, lunch_entry, dinner_entry, snack_entry = entries
 
-    record = HydrationRecord(
+    record = MealsRecord(
         date=helper.normalize_date(date_entry.get()),
         breakfast=breakfast_entry.get().strip().capitalize(),
         lunch=lunch_entry.get().strip().capitalize(),

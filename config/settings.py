@@ -70,6 +70,7 @@ class Path:
 
 
 class Filename:
+    """Data filename with extension .json"""
     SLEEP_DATA = "sleep_data.json"
     MEALS_DATA = "meals_data.json"
     HYDRATION_DATA = "hydration_data.json"

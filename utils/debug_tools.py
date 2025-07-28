@@ -1,3 +1,23 @@
+"""
+utils.debug_tools.py
+
+A debug tool for efficiently debug your program.
+You can record the log in log file
+
+Loggers:
+    - app_logger
+    - view_logger
+    - model_logger
+    - ctrl_logger
+    - setting_logger
+    - gui_setting_logger
+
+Example Usage:
+    app_logger.debug("message")
+    app_logger.info("message")
+    app_logger.warning("message")
+    app_logger.error("message")
+"""
 # Standard library imports
 import logging
 import os
@@ -21,6 +41,7 @@ def init_logging():
         return
 
     log_config = {
+        # if DEBUG is True, debug level = DEBUG, otherwise debug level = INFO
         "level": logging.DEBUG if AppInfo.DEBUG else logging.INFO,
         "format": '[%(levelname)s] %(asctime)s - %(name)s - %(filename)s:%(lineno)d - %(message)s',
         "datefmt": '%H:%M:%S'
@@ -35,6 +56,7 @@ def init_logging():
     handlers.append(stream_handler)
 
     # File handler
+    # if LOG_TO_FILE is True, then write log into app.log
     if AppInfo.LOG_TO_FILE:
         from logging import FileHandler
         file_handler = FileHandler(os.path.join(

@@ -1,5 +1,5 @@
 """
-gui_settings.py
+config.gui_settings.py
 
 This module provides configuration and utility functions for initializing and managing 
 the main Tkinter root window and its appearance.

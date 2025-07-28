@@ -1,6 +1,4 @@
 """
-view/sleep_record.py
-
 This module defines the UI for recording daily sleep data as part of the
 Daily Wellness Log feature in the wellness tracking application.
 

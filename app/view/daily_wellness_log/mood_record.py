@@ -1,3 +1,22 @@
+"""
+Mood Record UI Module
+
+This module defines the user interface for logging mood records within the Daily Wellness Log system.
+It provides functionality for:
+- Displaying a form for mood input and associated health tags.
+- Validating user input.
+- Saving the data to file.
+- Navigating to related screens (main menu, history record).
+
+Module Structure:
+- mood_record_ui(): Entry point for displaying the mood record interface.
+- init_title(): Initializes the title bar.
+- init_desc(): Sets up description and navigation controls.
+- init_content(): Builds the form for user input.
+- add_record(): Handles validation, confirmation, and saving logic.
+- reset_form(): Clears the input form after successful submission.
+- on_click_effect(): Manages button click effects and screen navigation.
+"""
 # Standard library imports
 import os
 import tkinter as tk
@@ -21,12 +40,10 @@ bg_color = None
 
 def mood_record_ui():
     """
-    Initializes and displays the Hydration Record UI.
+    Initializes and displays the Mood Record UI.
 
-    This function creates and lays out all the components required
-    for the meal record screen, including the title, description,
-    and main content frames. It also configures the background color
-    and integrates the frame into the main application window.
+    This sets up the entire screen layout including title, description,
+    and the main mood recording form, and attaches it to the root window.
     """
     global mood_outer_frame
     mood_outer_frame = tk.Frame(gs.ROOT,  bg=setting.color(Color.LIGHT_BLUE))
@@ -74,17 +91,17 @@ def init_title(title_frame: tk.Frame):
 
 def init_desc(desc_frame: tk.Frame):
     """
-    Sets up the description section of the Sleep Record UI.
-
-    Includes a brief instruction for the user and a link-style button to view
-    their sleep history.
+    Sets up the description section, including the back button and history button.
 
     Args:
-        desc_frame (tk.Frame): The frame in which to place the description text.
+        desc_frame (tk.Frame): The frame for description and navigation controls.
     """
     def create_back_button() -> tk.Button:
         """
-        Returns a back button. Uses an icon if available, otherwise falls back to text.
+        Creates a back button with optional icon.
+
+        Returns:
+            tk.Button: A button that navigates back to the main menu.
         """
         if os.path.exists(Path.BACK_ICON):
             back_img = tk.PhotoImage(file=Path.BACK_ICON).subsample(10, 10)
@@ -137,15 +154,10 @@ def init_desc(desc_frame: tk.Frame):
 
 def init_content(content_frame: tk.Frame):
     """
-    Builds the main content section where users input meals data.
-
-    This includes:
-    - Date, breakfast, lunch, dinner, and snack entry fields.
-    - Snack entry field is optional.
-    - An 'Add Record' button to submit the data.
+    Builds the main form where the user selects a date, mood, and health tags.
 
     Args:
-        content_frame (tk.Frame): The container for the input widgets.
+        content_frame (tk.Frame): The container for all mood input widgets.
     """
     content_font = setting.font(FontFamily.ARIAL, FontSize.H3, FontStyle.BOLD)
     input_font = setting.font(FontFamily.ARIAL, FontSize.TEXT)
@@ -266,18 +278,14 @@ def add_record(
     add_button: tk.Button,
 ):
     """
-    Validates the user input and performs the following steps:
-    1. Calculates sleep time.
-    2. Prompts the user for confirmation.
-    3. Writes the record to file if confirmed.
-    4. Shows appropriate success or failure message.
-    5. Resets the form if successful.
+    Handles validation, confirmation, saving, and form reset for mood input.
 
     Args:
-        entries list[tk.Entry]: List of Entry widget for bedtime, wake-up time, and the date
-        label (tk.Label): Label widget used to display messages.
-        add_button (tk.Button): Button widget to add the record.
-        quality_scale (tk.Scale): Scale widget representing sleep quality.
+        date_entry (tk.Entry): Date entry widget.
+        selected_mood (tk.StringVar): The selected mood value.
+        tag_vars (dict): Dictionary of tag BooleanVars.
+        label (tk.Label): Result/feedback label.
+        add_button (tk.Button): Add button to be disabled/enabled.
     """
     # Step 1: Check if sleep time calculation is successful
     if not mood_ctrl.validate_input_data(date_entry, selected_mood, label, add_button):
@@ -315,16 +323,16 @@ def reset_form(
     default_label_color: str = "black"
 ):
     """
-    Reset the form inputs to their default states.
+    Resets all form fields to default states.
 
     Args:
-        entries (list[tk.Entry]): List of Entry widgets to be cleared.
-        scale (tk.Scale): The Scale widget to be reset.
-        result_label (tk.Label): The Label to show default text.
-        action_button (tk.Button): The button to be disabled after reset.
-        default_label_text (str): Default text for the label.
-        default_label_color (str): Default text color for the label.
-        default_scale_value (int): Default value for the scale.
+        date_entry (tk.Entry): The date input field to clear.
+        selected_mood (tk.StringVar): The mood selection to reset.
+        tag_vars (dict): The tag selections to reset.
+        result_label (tk.Label): The label for status messages.
+        action_button (tk.Button): The action button to disable.
+        default_label_text (str): Default status message.
+        default_label_color (str): Default status color.
     """
     date_entry.delete(0, tk.END)
     selected_mood.set("")
@@ -337,14 +345,14 @@ def reset_form(
 
 def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
     """
-    Disables the clicked button temporarily, then handles navigation based on the selected option.
+    Handles button click effects and navigates to other views.
 
     Args:
-        widget (tk.Widget): The parent widget where the after() method is scheduled.
-        button (tk.Widget): The button that was clicked.
-        option (int): An integer indicating the action to take:
-            - 0: Navigate to the Daily Wellness Log Menu.
-            - 1: Navigate to the History Sleep Record.
+        widget (tk.Widget): Parent widget to delay UI update.
+        button (tk.Widget): Clicked button to temporarily disable.
+        option (int): Target screen:
+            0 - Daily Wellness Log menu
+            1 - Mood history screen
     """
     button.configure(state="disabled")
 

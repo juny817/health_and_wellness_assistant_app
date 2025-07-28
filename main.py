@@ -1,3 +1,6 @@
+"""
+Main entry, run this file to start program
+"""
 # Local application imports
 import app.view.menu as menu
 import config.gui_settings as gs

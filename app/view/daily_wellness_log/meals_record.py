@@ -1,3 +1,16 @@
+"""
+meals_record.py
+
+This module defines the UI layout and logic for managing meals record entries
+within a Tkinter-based health-tracking application. It includes initialization
+of the meals record interface, input field validation, and record submission logic.
+
+Components:
+- UI construction for meals input (date, morning, afternoon, evening, optional).
+- Status feedback and validation display.
+- Event bindings for live input validation.
+- Button interactions for adding records.
+"""
 # Standard library imports
 import os
 import tkinter as tk
@@ -20,12 +33,10 @@ bg_color = None
 
 def meals_record_ui():
     """
-    Initializes and displays the Meals Record UI.
+    Initializes and displays the Meals Record interface.
 
-    This function creates and lays out all the components required
-    for the meal record screen, including the title, description,
-    and main content frames. It also configures the background color
-    and integrates the frame into the main application window.
+    This sets up the title, input fields for meal times (breakfast, lunch, etc.),
+    a status display, and an 'Add' button to save records.
     """
     global mr_outer_frame
     mr_outer_frame = tk.Frame(gs.ROOT,  bg=setting.color(Color.LIGHT_BLUE))
@@ -73,7 +84,7 @@ def init_title(title_frame: tk.Frame):
 
 def init_desc(desc_frame: tk.Frame):
     """
-    Sets up the description section of the Sleep Record UI.
+    Sets up the description section of the Meals Record UI.
 
     Includes a brief instruction for the user and a link-style button to view
     their sleep history.
@@ -136,15 +147,13 @@ def init_desc(desc_frame: tk.Frame):
 
 def init_content(content_frame: tk.Frame):
     """
-    Builds the main content section where users input meals data.
-
-    This includes:
-    - Date, breakfast, lunch, dinner, and snack entry fields.
-    - Snack entry field is optional.
-    - An 'Add Record' button to submit the data.
+    Sets up the input fields for meals and their corresponding labels.
 
     Args:
-        content_frame (tk.Frame): The container for the input widgets.
+        content_frame (tk.Frame): The parent frame to hold the content widgets.
+
+    Returns:
+        list[tk.Entry]: A list of Entry widgets for date and meals.
     """
     content_font = setting.font(FontFamily.ARIAL, FontSize.H3, FontStyle.BOLD)
     input_font = setting.font(FontFamily.ARIAL, FontSize.H4)
@@ -242,18 +251,15 @@ def add_record(
     add_button: tk.Button,
 ):
     """
-    Validates the user input and performs the following steps:
-    1. Calculates sleep time.
-    2. Prompts the user for confirmation.
-    3. Writes the record to file if confirmed.
-    4. Shows appropriate success or failure message.
-    5. Resets the form if successful.
+    Collects input data, validates it, and triggers saving the record.
+
+    If input is valid, it shows success and disables the button briefly.
+    Otherwise, it displays an error message.
 
     Args:
-        entries list[tk.Entry]: List of Entry widget for bedtime, wake-up time, and the date
-        label (tk.Label): Label widget used to display messages.
-        add_button (tk.Button): Button widget to add the record.
-        quality_scale (tk.Scale): Scale widget representing sleep quality.
+        entries (list[tk.Entry]): List of entry fields for input.
+        result_label (tk.Label): Label used to show status message.
+        button (tk.Button): The 'Add' button to be temporarily disabled.
     """
     # Step 1: Check if sleep time calculation is successful
     if not mr_ctrl.validate_input_data(entries, label, add_button):
@@ -285,18 +291,6 @@ def reset_form(
     default_label_text: str = "Waiting for input...",
     default_label_color: str = "black"
 ):
-    """
-    Reset the form inputs to their default states.
-
-    Args:
-        entries (list[tk.Entry]): List of Entry widgets to be cleared.
-        scale (tk.Scale): The Scale widget to be reset.
-        result_label (tk.Label): The Label to show default text.
-        action_button (tk.Button): The button to be disabled after reset.
-        default_label_text (str): Default text for the label.
-        default_label_color (str): Default text color for the label.
-        default_scale_value (int): Default value for the scale.
-    """
     for entry in entries:
         entry.delete(0, tk.END)
 
@@ -326,7 +320,7 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
         button (tk.Widget): The button that was clicked.
         option (int): An integer indicating the action to take:
             - 0: Navigate to the Daily Wellness Log Menu.
-            - 1: Navigate to the History Sleep Record.
+            - 1: Navigate to the History Record.
     """
     gs.ROOT.unbind_all("<Button-1>")
 

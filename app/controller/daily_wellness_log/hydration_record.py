@@ -1,3 +1,22 @@
+"""
+Module: hydration_validator.py
+
+This module provides validation and data processing functions for hydration records
+in a daily wellness tracking application using Tkinter.
+
+Main Functionalities:
+- Validates hydration input data from GUI widgets (Entry, Label, Button).
+- Calculates total hydration volume and updates the UI based on goals.
+- Converts validated input into a HydrationRecord instance for saving.
+
+Dependencies:
+- tkinter: UI components.
+- datetime: For date validation.
+- config.settings: Application-level settings and color constants.
+- utils.debug_tools: For logging and debugging.
+- utils.helper: Utility functions for UI feedback and normalization.
+- app.model.daily_wellness_log.hydration_record: Data model for hydration records.
+"""
 # Standard library imports
 import tkinter as tk
 from datetime import datetime as dt
@@ -6,34 +25,32 @@ from datetime import datetime as dt
 import config.settings as setting
 import utils.debug_tools as log
 import utils.helper as helper
-from app.model.daily_wellness_log.hydration_record import MoodRecord
+from app.model.daily_wellness_log.hydration_record import HydrationRecord
 from config.settings import Color
 
 
 def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.Button, event=None) -> bool:
     """
-    Calculates total sleep duration based on user input and updates the UI accordingly.
+    Validates user input from hydration entry fields and updates the UI.
 
     Parameters:
-    - entries (list[tk.Entry]): A list containing three Tkinter Entry widgets:
-        [0] Bedtime (HH:MM format)
-        [1] Wakeup time (HH:MM format)
-        [2] Date (YYYY-MM-DD format)
-    - label (tk.Label): A Label widget used to display validation or result messages.
-    - button (tk.Button): A Button widget (e.g., "Add" button) to be enabled/disabled based on validation.
-    - event (optional): Event object (if triggered from a binding like <KeyRelease>); not used directly.
+    - entries (list[tk.Entry]): A list of 4 Entry widgets in the order:
+        [0] date (YYYY-MM-DD), [1] morning volume, [2] afternoon volume, [3] night volume.
+    - label (tk.Label): Label used to display total hydration or error messages.
+    - button (tk.Button): The "Add" button which will be enabled only if validation passes.
+    - event (optional): Optional event parameter (e.g., from <KeyRelease> binding), unused directly.
 
     Returns:
-    - bool: True if sleep time was successfully calculated and valid; False otherwise.
+    - bool: True if input is valid and hydration total is updated; False otherwise.
 
-    Behavior:
-    - Validates that all entry fields are filled and properly formatted.
-    - Calculates total sleep duration even if bedtime is before midnight and wakeup is after.
-    - Displays result or error messages in the label.
-    - Enables or disables the add button accordingly.
-    - Updates the global variable `ttl_sleep_time` with the calculated value.
+    Side Effects:
+    - Automatically fills empty hydration fields with "0".
+    - Validates the date format and ensures it's not in the future.
+    - Ensures all hydration inputs are numeric and within acceptable limits.
+    - Updates the label text with total hydration and color-coded feedback.
+    - Enables the Add button if validation is successful.
+    - Logs debug information when invalid states are detected.
     """
-
     # Sanity check: button
     if button is None:
         log.ctrl_logger.debug("Add button is None. Cannot proceed.")
@@ -99,8 +116,25 @@ def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.But
     return True
 
 
-def check_write_data(entries: list[tk.Entry]) -> MoodRecord | None:
+def check_write_data(entries: list[tk.Entry]) -> HydrationRecord | None:
+    """
+    Extracts and constructs a HydrationRecord object from validated Entry widgets.
 
+    Parameters:
+    - entries (list[tk.Entry]): A list of 4 Entry widgets:
+        [0] date, [1] morning volume, [2] afternoon volume, [3] night volume.
+
+    Returns:
+    - HydrationRecord | None: Returns a HydrationRecord instance if all values are valid;
+      returns None if data is missing or contains invalid values.
+
+    Behavior:
+    - Normalizes the date string.
+    - Converts hydration fields to integers (treats empty as 0).
+    - Calculates total hydration and determines if it exceeds the daily average (2500ml).
+    - Returns a complete record ready for storage or saving.
+    - Logs debug messages if inputs are incomplete or not integers.
+    """
     if len(entries) != 4 or any(e is None for e in entries):
         log.ctrl_logger.debug(
             "Invalid or incomplete entries provided to write_in_file.")
@@ -117,7 +151,7 @@ def check_write_data(entries: list[tk.Entry]) -> MoodRecord | None:
 
     ttl_hydration = morning + afternoon + night
 
-    record = MoodRecord(
+    record = HydrationRecord(
         date=helper.normalize_date(date_str),
         morning=morning,
         afternoon=afternoon,
