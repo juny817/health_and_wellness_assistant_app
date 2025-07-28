@@ -302,8 +302,8 @@ def format_records(records: list[dict], option: int) -> list[str]:
                     # daily wellness log module
                     result.append(
                         f"{r['date']}\n"
-                        f"Morning: {r['morning']}ml\nAfternoon: {r['afternoon']}ml\n"
-                        f"Night: {r['night']}ml\nTotal Hydration: {r['ttl_hydration']}ml ({r['over_avg']})"
+                        f"Morning: {r['morning']}\nAfternoon: {r['afternoon']}\n"
+                        f"Night: {r['night']}\nTotal Hydration: {r['ttl_hydration']} ({r['over_avg']})"
                     )
                 case 4:
                     # daily wellness log module
