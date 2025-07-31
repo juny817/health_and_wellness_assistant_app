@@ -82,7 +82,7 @@ def validate_input_data(date_entry: tk.Entry, selected_mood: tk.StringVar, label
     return True
 
 
-def check_write_data(date_entry: tk.Entry, selected_mood: tk.StringVar, tag_vars: dict[str, tk.BooleanVar]) -> MoodRecord | None:
+def return_class_data(date_entry: tk.Entry, selected_mood: tk.StringVar, tag_vars: dict[str, tk.BooleanVar]) -> MoodRecord | None:
     """
     Create a MoodRecord object from the form input fields.
 

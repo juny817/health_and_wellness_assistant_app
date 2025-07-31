@@ -166,25 +166,6 @@ def read_from_file(option: int) -> list[str]:
         records = read_records(option)
         sorted_records = sort_records_by_date_desc(records)
         return format_records(sorted_records, option)
-        # match option:
-        #     case 1:
-        #         records = read_records(option)
-        #         sorted_records = sort_records_by_date_desc(records)
-        #         return format_records(sorted_records, 1)
-        #     case 2:
-        #         records = read_records(option)
-        #         sorted_records = sort_records_by_date_desc(records)
-        #         return format_records(sorted_records, 2)
-        #     case 3:
-        #         records = read_records(option)
-        #         sorted_records = sort_records_by_date_desc(records)
-        #         return format_records(sorted_records, 3)
-        #     case 4:
-        #         records = read_records(option)
-        #         sorted_records = sort_records_by_date_desc(records)
-        #         return format_records(sorted_records, 4)
-        #     case _:
-        #         log.app_logger.debug("Invalid option")
     except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
         read_records_error(option, e)
         return []

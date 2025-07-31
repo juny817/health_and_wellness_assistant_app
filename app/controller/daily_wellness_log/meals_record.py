@@ -100,7 +100,7 @@ def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.But
     return True
 
 
-def check_write_data(entries: list[tk.Entry]) -> MealsRecord:
+def return_class_data(entries: list[tk.Entry]) -> MealsRecord:
     """
     Converts validated Tkinter Entry widgets into a MealsRecord instance.
 

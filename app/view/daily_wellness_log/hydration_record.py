@@ -274,7 +274,7 @@ def add_record(
     if not gs.confirm_msg("Add Record", "Confirm to add this record?"):
         return
 
-    record = hr_ctrl.check_write_data(entries)
+    record = hr_ctrl.return_class_data(entries)
     if not record:
         return
 

@@ -298,7 +298,7 @@ def add_record(
     if not gs.confirm_msg("Add Record", "Confirm to add this record?"):
         return
 
-    record = mood_ctrl.check_write_data(date_entry, selected_mood, tag_vars)
+    record = mood_ctrl.return_class_data(date_entry, selected_mood, tag_vars)
     if not record:
         return
 

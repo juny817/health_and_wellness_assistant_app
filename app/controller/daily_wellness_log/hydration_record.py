@@ -116,7 +116,7 @@ def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.But
     return True
 
 
-def check_write_data(entries: list[tk.Entry]) -> HydrationRecord | None:
+def return_class_data(entries: list[tk.Entry]) -> HydrationRecord | None:
     """
     Extracts and constructs a HydrationRecord object from validated Entry widgets.
 

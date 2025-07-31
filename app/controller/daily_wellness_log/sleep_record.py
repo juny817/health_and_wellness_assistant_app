@@ -104,7 +104,7 @@ def calc_sleep_time(entries: list[tk.Entry], label: tk.Label, button: tk.Button,
         return helper.show_error(label, button, "Invalid time! Please use HH:MM")
 
 
-def check_write_data(entries: list[tk.Entry], quality_scale: tk.Scale) -> SleepRecord:
+def return_class_data(entries: list[tk.Entry], quality_scale: tk.Scale) -> SleepRecord:
     """
     Creates and returns a validated SleepRecord object based on current UI input.
 

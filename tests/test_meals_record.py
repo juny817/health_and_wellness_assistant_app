@@ -24,9 +24,112 @@ class TestMealsRecordController(unittest.TestCase):
         self.label = MagicMock(spec=tk.Label)
         self.button = MagicMock(spec=tk.Button)
 
+    def test_return_class_data_incomplete(self):
+        print(f"{'='*50} Start test_meals_record.py Unit Test {'='*50}")
+        test_logger.info("[TEST] test_return_class_data_incomplete")
+
+        entries = [self.date_entry, None, self.lunch_entry,
+                   self.dinner_entry, self.snack_entry]
+
+        record = meals_record.return_class_data(entries)
+        self.assertIsNone(record)
+
+        test_logger.info(f"Record Returned: {record}\n")
+
+    @patch("app.controller.daily_wellness_log.meals_record.helper")
+    def test_return_class_data_valid(self, mock_helper):
+        test_logger.info("[TEST] test_return_class_data_valid")
+
+        self.date_entry.get.return_value = "2024-01-01"
+        self.breakfast_entry.get.return_value = "egg"
+        self.lunch_entry.get.return_value = "rice"
+        self.dinner_entry.get.return_value = "fish"
+        self.snack_entry.get.return_value = "chips"
+
+        entries = [
+            self.date_entry, self.breakfast_entry,
+            self.lunch_entry, self.dinner_entry, self.snack_entry
+        ]
+
+        mock_helper.normalize_date.return_value = "2024-01-01"
+
+        record = meals_record.return_class_data(entries)
+
+        self.assertIsNotNone(record)
+        self.assertEqual(record.date, "2024-01-01")
+        self.assertEqual(record.breakfast, "Egg")
+        self.assertEqual(record.lunch, "Rice")
+        self.assertEqual(record.dinner, "Fish")
+        self.assertEqual(record.snack, "Chips")
+
+        test_logger.info(
+            f"Input: {[e.get() for e in entries]}, Record Returned: {record}\n")
+
+    @patch("app.controller.daily_wellness_log.meals_record.helper")
+    def test_validate_input_data_invalid_date_format(self, mock_helper):
+        test_logger.info("[TEST] test_validate_input_data_invalid_date_format")
+
+        mock_helper.show_error.return_value = False
+        self.date_entry.get.return_value = "20-01-2024"
+        self.breakfast_entry.get.return_value = "Bread"
+        self.lunch_entry.get.return_value = "Noodles"
+        self.dinner_entry.get.return_value = "Chicken"
+        self.snack_entry.get.return_value = "Chips"
+
+        entries = [
+            self.date_entry, self.breakfast_entry,
+            self.lunch_entry, self.dinner_entry, self.snack_entry
+        ]
+
+        mock_helper.is_safe_for_json.return_value = True
+
+        result = meals_record.validate_input_data(
+            entries, self.label, self.button)
+
+        mock_helper.show_error.assert_called_with(
+            self.label, self.button, "Invalid date! Use YYYY-MM-DD")
+
+        _, _, error_msg = mock_helper.show_error.call_args[0]
+
+        test_logger.info(
+            f"Input: {[e.get() for e in entries]}, Validation Result: {result}, Error Message Shown: {error_msg}\n")
+
+        self.assertFalse(result)
+
+    @patch("app.controller.daily_wellness_log.meals_record.helper")
+    def test_validate_input_data_missing_required(self, mock_helper):
+        test_logger.info("[TEST] test_validate_input_data_missing_required")
+
+        mock_helper.show_error.return_value = False
+
+        entries = [
+            self.date_entry, self.breakfast_entry,
+            self.lunch_entry, self.dinner_entry, self.snack_entry
+        ]
+
+        self.date_entry.get.return_value = ""
+        self.breakfast_entry.get.return_value = ""
+        self.lunch_entry.get.return_value = "Noodles"
+        self.dinner_entry.get.return_value = "Soup"
+        self.snack_entry.get.return_value = "Fruit"
+
+        result = meals_record.validate_input_data(
+            entries, self.label, self.button)
+
+        mock_helper.show_error.assert_called()
+
+        _, _, error_msg = mock_helper.show_error.call_args[0]
+
+        test_logger.info(
+            f"Input: {[e.get() for e in entries]}, Validation Result: {result}, Error Message Shown: {error_msg}\n")
+
+        self.assertFalse(result)
+
     @patch("app.controller.daily_wellness_log.meals_record.helper")
     @patch("app.controller.daily_wellness_log.meals_record.setting")
-    def test_validate_input_valid(self, mock_setting, mock_helper):
+    def test_validate_input_data_valid(self, mock_setting, mock_helper):
+        test_logger.info("[TEST] test_validate_input_data_valid")
+
         today = datetime.today().strftime("%Y-%m-%d")
         entries = [
             self.date_entry, self.breakfast_entry,
@@ -43,99 +146,19 @@ class TestMealsRecordController(unittest.TestCase):
         mock_helper.is_safe_for_json.return_value = True
         mock_setting.color.return_value = "black"
 
-        test_logger.info("[TEST] test_validate_input_valid")
-        test_logger.info(f"Inputs: {[e.get() for e in entries]}")
-
         result = meals_record.validate_input_data(
             entries, self.label, self.button)
 
-        test_logger.info(f"Validation result: {result}")
+        test_logger.info(
+            f"Input: {[e.get() for e in entries]}, Validation Result: {result}")
+
         self.assertTrue(result)
         self.label.config.assert_called()
+
         mock_helper.update_add_button_status.assert_called_with(
             self.button, True)
+
         print(f"{'='*50} End test_meals_record.py Unit Test {'='*50}\n")
-
-    @patch("app.controller.daily_wellness_log.meals_record.helper")
-    def test_validate_input_missing_required(self, mock_helper):
-        mock_helper.show_error.return_value = False
-        entries = [
-            self.date_entry, self.breakfast_entry,
-            self.lunch_entry, self.dinner_entry, self.snack_entry
-        ]
-
-        self.date_entry.get.return_value = ""
-        self.breakfast_entry.get.return_value = ""
-        self.lunch_entry.get.return_value = "Noodles"
-        self.dinner_entry.get.return_value = "Soup"
-        self.snack_entry.get.return_value = "Fruit"
-
-        test_logger.info("[TEST] test_validate_input_missing_required")
-
-        result = meals_record.validate_input_data(
-            entries, self.label, self.button)
-        mock_helper.show_error.assert_called()
-        self.assertFalse(result)
-
-    @patch("app.controller.daily_wellness_log.meals_record.helper")
-    def test_validate_input_invalid_date_format(self, mock_helper):
-        mock_helper.show_error.return_value = False
-        self.date_entry.get.return_value = "20-01-2024"
-        self.breakfast_entry.get.return_value = "Bread"
-        self.lunch_entry.get.return_value = "Noodles"
-        self.dinner_entry.get.return_value = "Chicken"
-        self.snack_entry.get.return_value = "Chips"
-
-        entries = [
-            self.date_entry, self.breakfast_entry,
-            self.lunch_entry, self.dinner_entry, self.snack_entry
-        ]
-
-        mock_helper.is_safe_for_json.return_value = True
-
-        test_logger.info("[TEST] test_validate_input_invalid_date_format")
-
-        result = meals_record.validate_input_data(
-            entries, self.label, self.button)
-        mock_helper.show_error.assert_called_with(
-            self.label, self.button, "Invalid date! Use YYYY-MM-DD")
-        self.assertFalse(result)
-
-    @patch("app.controller.daily_wellness_log.meals_record.helper")
-    def test_check_write_data_valid(self, mock_helper):
-        self.date_entry.get.return_value = "2024-01-01"
-        self.breakfast_entry.get.return_value = "egg"
-        self.lunch_entry.get.return_value = "rice"
-        self.dinner_entry.get.return_value = "fish"
-        self.snack_entry.get.return_value = "chips"
-
-        entries = [
-            self.date_entry, self.breakfast_entry,
-            self.lunch_entry, self.dinner_entry, self.snack_entry
-        ]
-
-        mock_helper.normalize_date.return_value = "2024-01-01"
-
-        test_logger.info("[TEST] test_check_write_data_valid")
-        test_logger.info(f"Raw entries: {[e.get() for e in entries]}")
-
-        record = meals_record.check_write_data(entries)
-
-        self.assertIsNotNone(record)
-        self.assertEqual(record.date, "2024-01-01")
-        self.assertEqual(record.breakfast, "Egg")
-        self.assertEqual(record.lunch, "Rice")
-        self.assertEqual(record.dinner, "Fish")
-        self.assertEqual(record.snack, "Chips")
-
-    def test_check_write_data_incomplete(self):
-        print(f"{'='*50} Start test_meals_record.py Unit Test {'='*50}")
-        entries = [self.date_entry, None, self.lunch_entry,
-                   self.dinner_entry, self.snack_entry]
-        test_logger.info("[TEST] test_check_write_data_incomplete")
-
-        record = meals_record.check_write_data(entries)
-        self.assertIsNone(record)
 
 
 if __name__ == '__main__':
