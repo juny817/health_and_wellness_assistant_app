@@ -71,7 +71,7 @@ def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.But
 
     # Set empty hydration fields (morning, afternoon, night) to "0"
     for i in range(1, 4):  # index 1 to 3
-        if not values[i]:
+        if not values[i] or values[i].find("-") != -1:
             entries[i].delete(0, tk.END)
             entries[i].insert(0, "0")
 
@@ -94,8 +94,10 @@ def validate_input_data(entries: list[tk.Entry], label: tk.Label, button: tk.But
         morning_entry = int(morning_entry)
         afternoon_entry = int(afternoon_entry)
         night_entry = int(night_entry)
+        if morning_entry < 0 or afternoon_entry < 0 or night_entry < 0:
+            raise ValueError
     except ValueError:
-        return helper.show_error(label, button, "Enter numbers only for hydration volume")
+        return helper.show_error(label, button, "Volume only accept positive integer")
 
     # Calculate total daily hydration
     ttl_hydration = morning_entry + afternoon_entry + night_entry
