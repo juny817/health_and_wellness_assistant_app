@@ -73,7 +73,7 @@ def init_title(title_frame: tk.Frame):
     """
     title_font = setting.font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD)
 
-    label = tk.Label(title_frame, text="Meals Record", font=title_font,
+    label = tk.Label(title_frame, text="Record Meals", font=title_font,
                      width=50, height=1)
     label.pack()
 
@@ -336,6 +336,6 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
             dwlMenu.wellness_log_menu()
         case 1:
             history_view.history_record_ui(
-                "Meals History", "Here's your meal log", 2)
+                "Meals History Record", "Here's your meal log", 2)
         case _:
             log.view_logger.warning("Invalid option")

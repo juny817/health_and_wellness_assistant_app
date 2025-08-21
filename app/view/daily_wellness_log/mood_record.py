@@ -80,7 +80,7 @@ def init_title(title_frame: tk.Frame):
     """
     title_font = setting.font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD)
 
-    label = tk.Label(title_frame, text="Mood Record", font=title_font,
+    label = tk.Label(title_frame, text="Record Mood", font=title_font,
                      width=50, height=1)
     label.pack()
 
@@ -366,6 +366,6 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
             dwlMenu.wellness_log_menu()
         case 1:
             history_view.history_record_ui(
-                "Mood History", "Track how you've been feeling lately", 4)
+                "Mood History Record", "Track how you've been feeling lately", 4)
         case _:
             log.view_logger.warning("Invalid option")

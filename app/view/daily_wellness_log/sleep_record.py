@@ -73,7 +73,7 @@ def init_title(title_frame: tk.Frame):
     """
     title_font = setting.font(FontFamily.ARIAL, FontSize.H1, FontStyle.BOLD)
 
-    label = tk.Label(title_frame, text="Sleep Record", font=title_font,
+    label = tk.Label(title_frame, text="Record Sleep", font=title_font,
                      width=50, height=1)
     label.pack()
 
@@ -282,7 +282,7 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
             dwlMenu.wellness_log_menu()
         case 1:
             history_view.history_record_ui(
-                "Sleep History", "Here is your sleep log", 1)
+                "Sleep History Record", "Here is your sleep log", 1)
         case _:
             log.view_logger.warning("Invalid option")
 

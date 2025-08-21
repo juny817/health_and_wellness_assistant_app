@@ -96,5 +96,19 @@
         "wakeup_time": "06:00",
         "total_sleep_time": "5h 0m",
         "quality": 5
+    },
+    {
+        "date": "2025-08-19",
+        "bedtime": "12:00",
+        "wakeup_time": "14:00",
+        "total_sleep_time": "2h 0m",
+        "quality": 5
+    },
+    {
+        "date": "2025-08-21",
+        "bedtime": "12:00",
+        "wakeup_time": "20:00",
+        "total_sleep_time": "8h 0m",
+        "quality": 3
     }
 ]
