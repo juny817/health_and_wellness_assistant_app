@@ -77,7 +77,7 @@ class TestHydrationRecordController(unittest.TestCase):
             entries, self.label, self.button)
 
         mock_helper.show_error.assert_called_with(
-            self.label, self.button, "Enter numbers only for hydration volume")
+            self.label, self.button, "Volume only accept positive integer")
 
         _, _, error_msg = mock_helper.show_error.call_args[0]
 
