@@ -104,7 +104,7 @@ def init_content(content_frame: tk.Frame):
 
     button2 = create_button(content_frame, "Option 2")
 
-    button3 = create_button(content_frame, "Option 3")
+    button3 = create_button(content_frame, "Mood Tracker")
 
     button4 = create_button(content_frame, "Exit",
                             lambda: gs.on_close(gs.ROOT))
