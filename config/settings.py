@@ -75,6 +75,7 @@ class Filename:
     MEALS_DATA = "meals_data.json"
     HYDRATION_DATA = "hydration_data.json"
     MOOD_DATA = "mood_data.json"
+    MENTAL_HEALTH_DATA = "mh.json"
 
 
 class Window:

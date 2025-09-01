@@ -84,6 +84,8 @@ def write_in_file(record, option: int) -> bool:
             case 4:
                 log.app_logger.info(
                     f"Complete writing {Filename.MOOD_DATA}")
+            case 5:
+                log.app_logger.info(f"Complete writing {Filename.MENTAL_HEALTH_DATA}")
             case _:
                 log.app_logger.debug("Invalid option")
 
@@ -142,6 +144,9 @@ def write_records(records: list[dict],  option: int) -> bool:
                 filename = Path.join(2, Filename.MOOD_DATA)
                 # write_in_json(records, filename)
                 log.app_logger.info(f"Write {Filename.MOOD_DATA}")
+            case 5:
+                filename = Path.join(2,Filename.MENTAL_HEALTH_DATA)
+                log.app_logger.info(f"Write {Filename.MENTAL_HEALTH_DATA}")
             case _:
                 log.app_logger.debug(f"Invalid option")
         write_in_json(records, filename)
@@ -199,6 +204,9 @@ def read_records(option: int) -> list[dict]:
                 # daily wellness log module
                 filename = Path.join(2, Filename.MOOD_DATA)
                 log.model_logger.info(f"Read {Filename.MOOD_DATA}")
+            case 5:
+                filename = Path.join(2, Filename.MENTAL_HEALTH_DATA)
+                log.model_logger.info(f"Read {Filename.MENTAL_HEALTH_DATA}")
             case _:
                 log.app_logger.debug("Invalid option")
                 return []
@@ -292,6 +300,13 @@ def format_records(records: list[dict], option: int) -> list[str]:
                         f"{r['date']}\n"
                         f"Mood: {r['mood']}ml\nTag: {r['tag']}"
                     )
+                case 5:
+                    result.append(
+                        f"{r['date']}\n"
+                        f"Energy Level:{r['energy_level']}\n"
+                        f"Stress Level:{r['stress_level']}\n"
+                        f"Notes: {r['reason']}"
+                        )
                 case _:
                     log.app_logger.error(f"Invalid option")
                     return []
@@ -358,6 +373,8 @@ def read_records_error(option: int, error: Exception):
         case 4:
             # daily wellness log module
             log.app_logger.error(f"Error reading mood records: {error}")
+        case 5:
+            log.app_logger.error(f"Error reading journal records: {error}")
         case _:
             log.app_logger.error(f"Error reading unknown records: {error}")
 
@@ -380,6 +397,9 @@ def write_records_error(option: int, error: Exception):
             # daily wellness log module
             log.app_logger.error(
                 f"Error writing to {Filename.MOOD_DATA}: {error}")
+        case 5:
+            log.app_logger.error(
+                f"Error writing to {Filename.MENTAL_HEALTH_DATA}: {error}")
         case _:
             log.app_logger.error(f"Error writing unknown records: {error}")
 
@@ -406,6 +426,9 @@ def load_json_error(option: int, error: Exception):
                 # daily wellness log module
                 log.app_logger.error(
                     f"{Filename.MOOD_DATA} not found: {error}")
+            case 5:
+                log.app_logger.error(
+                    f"{Filename.MENTAL_HEALTH_DATA} not found: {error}")
             case _:
                 log.app_logger.error(f"Unknown file not found: {error}")
     else:
