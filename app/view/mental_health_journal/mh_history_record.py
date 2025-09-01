@@ -1,8 +1,8 @@
 """
 history_record.py
 
-Provides the UI layout and logic for displaying history records of various daily wellness logs
-(e.g., sleep, meals, hydration, mood). Includes a scrollable view, back navigation, and dynamic record count.
+Provides the UI layout and logic for displaying history records of various Mental Health Records
+(e.g., energy level, stress level, and a little notes). Includes a scrollable view, back navigation, and dynamic record count.
 
 Features:
 - Title and description area.
@@ -265,10 +265,7 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
         widget (tk.Widget): Widget to schedule delayed button re-enable.
         button (tk.Widget): The clicked back button.
         option (int): Identifier to choose the destination UI:
-            - 1: Sleep Record
-            - 2: Meals Record
-            - 3: Hydration Record
-            - 4: Mood Record
+            - 5: Mental health journal screen
     """
     button.configure(state="disabled")
     widget.after(500, lambda: button.configure(
