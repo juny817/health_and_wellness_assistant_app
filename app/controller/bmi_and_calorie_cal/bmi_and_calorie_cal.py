@@ -65,8 +65,22 @@ def validate_input(entries: list[tk.Entry], result_label: tk.Label, button: tk.B
             raise ValueError("Age must be between 10 and 120 years")
             
     except ValueError as e:
-        log.ctrl_logger.debug(f"Input validation error: {e}")
-        result_label.config(text=str(e), fg=setting.color(Color.RED))
+        # Check for specific validation errors first
+        if "should be numeric input" in str(e):
+            result_label.config(text=str(e), fg=setting.color(Color.RED))
+        elif "seems unrealistic" in str(e):
+            result_label.config(text=str(e), fg=setting.color(Color.RED))
+        else:
+            # Handle conversion errors with specific messages
+            if not weight_str.replace('.', '', 1).isdigit():
+                result_label.config(text="Weight should be numeric input", fg=setting.color(Color.RED))
+            elif not height_str.replace('.', '', 1).isdigit():
+                result_label.config(text="Height should be numeric input", fg=setting.color(Color.RED))
+            elif not age_str.isdigit():
+                result_label.config(text="Age should be numeric input", fg=setting.color(Color.RED))
+            else:
+                result_label.config(text=str(e), fg=setting.color(Color.RED))
+        
         button.config(state="disabled")
         return False
 

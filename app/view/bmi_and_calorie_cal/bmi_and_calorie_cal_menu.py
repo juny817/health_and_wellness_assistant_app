@@ -276,7 +276,7 @@ def init_content(content_frame: tk.Frame):
     result_label = tk.Label(
         frame3,
         text="Your BMI: 0.0 , Calorie Needed: 0 kcal",
-        width=45,
+        width=46,
         height=1,
         anchor="center",
         font=content_font,
