@@ -290,7 +290,7 @@ def format_records(records: list[dict], option: int) -> list[str]:
                     # daily wellness log module
                     result.append(
                         f"{r['date']}\n"
-                        f"Mood: {r['mood']}ml\nTag: {r['tag']}"
+                        f"Mood: {r['mood']}\nTag: {r['tag']}"
                     )
                 case _:
                     log.app_logger.error(f"Invalid option")
