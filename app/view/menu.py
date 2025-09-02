@@ -13,6 +13,8 @@ import tkinter as tk
 
 # Local application imports
 import app.view.daily_wellness_log.daily_wellness_log_menu as dwlMenu
+import app.view.bmi_and_calorie_cal.bmi_and_calorie_cal_menu as calMenu
+import app.view.mental_health_journal.mental_health_journal_menu as mtpMenu
 import config.gui_settings as gs
 import config.settings as setting
 import utils.debug_tools as log
@@ -102,9 +104,11 @@ def init_content(content_frame: tk.Frame):
     button1 = create_button(content_frame, "Daily Wellness Log",
                             lambda: on_click_effect(content_frame, button1, 1))
 
-    button2 = create_button(content_frame, "Option 2")
+    button2 = create_button(content_frame, "BMI & Calories Calculator",
+                            lambda: on_click_effect(content_frame, button2, 2))
 
-    button3 = create_button(content_frame, "Option 3")
+    button3 = create_button(content_frame, "Mental Health Journal",
+                            lambda:on_click_effect(content_frame,button3,3))
 
     button4 = create_button(content_frame, "Exit",
                             lambda: gs.on_close(gs.ROOT))
@@ -154,5 +158,9 @@ def on_click_effect(widget: tk.Widget, button: tk.Widget, option: int):
     match option:
         case 1:
             dwlMenu.wellness_log_menu()
+        case 2:
+            calMenu.cal_menu()
+        case 3:
+            mtpMenu.mental_health_journal_menu()
         case _:
             log.view_logger.error("Invalid option")
